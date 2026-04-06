@@ -1,3 +1,4 @@
+//src/app/(private)/_components/private.menu.ts
 import { Search, Home, Tv, Film, Plus, User, LogOut } from "lucide-react";
 import { SidebarItemType } from "@/types/sidebar";
 

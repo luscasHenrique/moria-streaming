@@ -1,3 +1,4 @@
+//src/types/sidebar.ts
 import { ElementType } from "react";
 
 export interface SidebarSubItem {

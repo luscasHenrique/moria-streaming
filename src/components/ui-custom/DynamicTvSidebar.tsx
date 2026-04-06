@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { SidebarItemType, SidebarTheme } from "@/types/sidebar";
 
 interface DynamicTvSidebarProps {
+  userEmail?: string; // <-- NOVA PROP
   menuItems: SidebarItemType[];
   bottomItems: SidebarItemType[];
   theme: SidebarTheme;
@@ -13,12 +14,19 @@ interface DynamicTvSidebarProps {
 }
 
 export default function DynamicTvSidebar({
+  userEmail = "Usuário",
   menuItems,
   bottomItems,
   theme,
-  onLogout, // Agora usamos apenas onLogout
+  onLogout,
 }: DynamicTvSidebarProps) {
   const pathname = usePathname();
+
+  // Criamos um "Nickname" pegando tudo antes do @ do email
+  const nickname = userEmail.includes("@")
+    ? userEmail.split("@")[0]
+    : userEmail;
+  const initial = nickname.charAt(0).toUpperCase();
 
   const renderItem = (item: SidebarItemType, isBottom = false) => {
     const isActive = item.href ? pathname === item.href : false;
@@ -39,10 +47,9 @@ export default function DynamicTvSidebar({
         `}
       >
         <item.icon
-          className={`h-6 w-6 transition-all duration-300 ${isActive ? theme.logoCollapsed : ""}`}
+          className={`h-6 w-6 shrink-0 transition-all duration-300 ${isActive ? theme.logoCollapsed : ""}`}
         />
 
-        {/* Usamos max-w-0 e opacity-0 para esconder, e animamos no hover do container "group" */}
         <span
           className={`whitespace-nowrap ml-6 text-lg tracking-wider transition-all duration-500 overflow-hidden
           opacity-0 max-w-0
@@ -76,10 +83,6 @@ export default function DynamicTvSidebar({
 
   return (
     <>
-      {/* MÁGICA 1: O "peer" e o "group"
-        "peer" avisa os elementos irmãos que ele está sendo interagido.
-        "group" avisa os elementos filhos (textos do botão) que ele está sendo interagido.
-      */}
       <aside
         className={`peer group fixed top-0 left-0 z-50 h-screen flex flex-col py-8 transition-all duration-500 ease-out
           ${theme.sidebarBackground}
@@ -88,6 +91,34 @@ export default function DynamicTvSidebar({
           hover:shadow-[100px_0_100px_rgba(0,0,0,0.8)] focus-within:shadow-[100px_0_100px_rgba(0,0,0,0.8)]
         `}
       >
+        {/* BLOCO DE PERFIL (AVATAR E NOME) */}
+        <div
+          className="flex items-center px-6 mb-8 justify-center group-hover:justify-start group-focus-within:justify-start transition-all duration-300 outline-none"
+          tabIndex={0}
+        >
+          {/* Círculo do Avatar */}
+          <div
+            className={`h-10 w-10 shrink-0 rounded-full bg-zinc-800 border border-zinc-600 flex items-center justify-center transition-transform group-hover:scale-110 group-focus-within:scale-110`}
+          >
+            <span className="text-white font-bold text-lg">{initial}</span>
+          </div>
+
+          {/* Textos (Nome e Email) que aparecem só quando expande */}
+          <div
+            className={`ml-4 flex flex-col transition-all duration-500 overflow-hidden
+            opacity-0 max-w-0
+            group-hover:opacity-100 group-hover:max-w-[200px]
+            group-focus-within:opacity-100 group-focus-within:max-w-[200px]
+          `}
+          >
+            <span className="text-white font-bold text-lg truncate capitalize">
+              {nickname}
+            </span>
+            <span className="text-zinc-400 text-xs truncate">{userEmail}</span>
+          </div>
+        </div>
+        {/* FIM DO BLOCO DE PERFIL */}
+
         <nav className="flex-1 flex flex-col justify-center px-4 space-y-2">
           {menuItems.map((item) => renderItem(item))}
         </nav>
@@ -97,9 +128,6 @@ export default function DynamicTvSidebar({
         </div>
       </aside>
 
-      {/* MÁGICA 2: O Overlay reage ao "peer-hover" (quando o aside é focado ou passado o mouse) 
-        Ele deve vir logo abaixo do "peer" no HTML.
-      */}
       <div
         className={`fixed inset-0 bg-black/60 z-40 transition-all duration-500 pointer-events-none
           opacity-0 peer-hover:opacity-100 peer-focus-within:opacity-100

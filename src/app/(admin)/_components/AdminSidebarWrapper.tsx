@@ -1,3 +1,4 @@
+//src/app/(admin)/_components/AdminSidebarWrapper.tsx
 "use client";
 
 import DynamicSidebar from "@/components/ui-custom/DynamicSidebar";

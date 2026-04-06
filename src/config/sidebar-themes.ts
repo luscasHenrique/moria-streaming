@@ -1,3 +1,4 @@
+//src/config/sidebar-themes.ts
 import { SidebarTheme } from "@/types/sidebar";
 
 // TEMA 1: O nosso Neon Steampunk (Admin)

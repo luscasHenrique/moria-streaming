@@ -1,22 +1,31 @@
 // src/actions/auth.actions.ts
 "use server";
 
-// Importe aqui a sua configuração do banco (ex: Supabase, Firebase, NextAuth, etc.)
-// Exemplo (ajuste para a sua importação real que estava no sidebar.actions.ts):
 import { createClient } from "@/utils/supabase/server";
 
 export async function getUserSession() {
-  // Ajuste o código abaixo para ser exatamente a lógica que você
-  // já usava no seu arquivo antigo (sidebar.actions.ts)
   const supabase = await createClient();
+
+  // 1. Pega os dados básicos (email, id)
   const {
     data: { user },
     error,
   } = await supabase.auth.getUser();
 
   if (error || !user) {
-    return { user: null };
+    return { user: null, role: "user" }; // Retorna role padrão se der erro
   }
 
-  return { user };
+  // 2. Busca o perfil do usuário na SUA tabela "profiles"
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  // 3. Retorna o usuário E a role extraída do banco
+  return {
+    user,
+    role: profile?.role || "user",
+  };
 }
